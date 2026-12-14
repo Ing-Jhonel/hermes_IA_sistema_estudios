@@ -1,0 +1,40 @@
+﻿# Python y entornos virtuales
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Credenciales, tokens y configuración real con datos personales
+.env
+.env.*
+config/*.json
+!config/*.example.json
+*secret*
+*credential*
+*token*
+*.pem
+*.key
+
+# Formato editable: no contiene secretos y el sistema lo necesita
+!config/aula-formato.json
+!config/docs-formato.json
+
+# Datos locales, estado y lotes pesados (451 MB+)
+lotes/
+data/
+estado/
+state/
+logs/
+backups/
+*.zip
+*.pdf
+*.png
+*.jpg
+*.sqlite
+*.db
+
+# Sistema operativo y editor
+.DS_Store
+Thumbs.db
+.vscode/

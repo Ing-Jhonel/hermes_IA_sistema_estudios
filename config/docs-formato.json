@@ -1,0 +1,19 @@
+{
+  "pagina": {"orientacion": "horizontal", "columnas": 2, "separador_vertical": true, "separacion_columnas_pt": 24, "margen_pt": 42},
+  "fuente": "Arial",
+  "parrafo": {"interlineado": 1.15, "espacio_despues_pt": 6},
+  "estilos": {
+    "titulo_analisis": {"tamano_pt": 20, "color": "#000000", "negrita": true},
+    "archivos_analizados": {"tamano_pt": 15, "color": "#000000", "negrita": false},
+    "enlace_original": {"tamano_pt": 12, "color": "#000000", "subrayado": true},
+    "tema": {"tamano_pt": 15, "color": "#FF0000", "negrita": true},
+    "subtema": {"tamano_pt": 12, "color": "#0000FF", "negrita": true},
+    "explicacion": {"tamano_pt": 10, "color": "#000000"}
+  },
+  "tablas": {"nativas": true, "tamano_pt": 9, "interlineado": 1.0, "espacio_despues_pt": 6, "encabezado_negrita": true, "encabezado_color_fondo": "#DBE8F7", "fila_alterna_color_fondo": "#F2F7FC", "relleno_celda_pt": 5},
+  "separador_analisis": {"activo": true, "antes_del_primero": false, "color": "#A6A6A6", "grosor_pt": 0.75, "separacion_del_titulo_pt": 6},
+  "separador_fuentes": {"activo": true, "color": "#A6A6A6", "grosor_pt": 0.75, "separacion_pt": 6},
+  "bloque_codigo": {"espacio_antes_pt": 6, "espacio_despues_pt": 6},
+  "codigo_en_linea": {"cursiva": true, "color_desde": "subtema"},
+  "mostrar_sintaxis_markdown": false
+}
