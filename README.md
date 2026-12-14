@@ -38,6 +38,8 @@ Se extraen texto y código como datos, PNG y otras imágenes fijas con WinRT OCR
 
 ## Decisiones de arquitectura
 
+El traspaso técnico completo, pensado para que otra IA entienda el sistema, está en [docs/TRASPASO.md](docs/TRASPASO.md).
+
 Abre [los diagramas C4](docs/c4/arquitectura-c4.html) en el navegador para ver el sistema actual. La fuente editable es `docs/c4/generar.py`; después de modificarla, ejecuta `python -B docs/c4/generar.py` desde la raíz. Actualiza las vistas afectadas junto con cada cambio de arquitectura.
 
 También están los diagramas por función, con el estilo del diseño original: [consulta del aula](docs/flujos/01-consulta-aula.svg), [detección de archivos](docs/flujos/02-detectar-archivos.svg) y [preparación y subida](docs/flujos/03-preparar-y-subir.svg). Se editan en `docs/flujos/generar.py` y se regeneran con `python -B docs/flujos/generar.py`.
