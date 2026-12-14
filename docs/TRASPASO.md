@@ -138,7 +138,7 @@ Cola local por curso (`cola.json`) con etapas `draft`, `review`, `publication` y
 
 **(a) Publicador integrado (antiguo).** `study_docs.py` (262) renderiza el Markdown a un doc nuevo y `study_publish.py` (55) publica un artefacto aprobado; `study_doc_layout.py` (62) aplica interlineado, tablas y divisores. Requiere `STUDIES_DOCS_CREDENTIALS_FILE`. No soporta listas nativas, negritas por rango ni cursiva azul, que se añadieron después.
 
-**(b) Publicadores por lote (estado real).** Cada entrada publicada tiene su propio `publicar_rest.py` dentro de su lote: 7 archivos, todos distintos. Flujo típico de cada uno:
+**(b) Publicadores por lote (histórico).** El ADR 0020 los sustituye por `scripts/publicador_unico.py`; se conservan solo como respaldo de cada lote. Cada entrada publicada tiene su propio `publicar_rest.py` dentro de su lote: 7 archivos, todos distintos. Flujo típico de cada uno:
 
 1. Lee manifiesto y verifica SHA-256 del Markdown revisado contra `cotejo.json`.
 2. Lee el Doc vivo por REST (`includeTabsContent=true`) y guarda un respaldo `antes-*.json` (2–4,5 MB).
@@ -194,7 +194,7 @@ Sin modelo, sin borrado, con reconciliación por `version_key`. Capacidad máxim
 2. `study_prepare --modulo <id> --preparar` → paquete con originales, manifiesto, texto y fichas.
 3. **A1** lee solo los originales y produce el índice. **A2** redacta el desarrollo con el índice y los originales.
 4. **B** coteja en sesión nueva con los originales y el borrador; escribe `apuntes-revisados.md` y `cotejo.json`.
-5. Si `unresolved` está vacío y la cobertura es exacta, se publica con el publicador del lote y se verifica releyendo.
+5. Si `unresolved` está vacío y la cobertura es exacta, se publica con `scripts/publicador_unico.py --apply`, que verifica por relectura y registra el ancla.
 
 Reglas editoriales que el sistema ya aplica (ADR 0014–0019): objetivo único al inicio, fuente única enlazada, sin pies ni remisiones a páginas, código real completo antes de la traza, definiciones comparativas antes del desarrollo, prerrequisitos definidos en su primera aparición, listas nativas con 6 pt de separación, negritas selectivas y menciones de código en cursiva azul.
 
@@ -260,15 +260,15 @@ Cubren: cliente de Moodle (URLs, tamaños, estados), aula (filtros y formato), i
 
 ## 9. Deuda técnica conocida
 
-1. **Publicador duplicado**: 7 `publicar_rest.py` distintos, ninguno en `scripts/`. Cada corrección se aplica al documento y se pierde para el siguiente lote.
-2. **Sin registro de publicaciones**: no hay `publicaciones.json` con hashes, así que verificar implica releer el documento.
-3. **Sin guarda de salida**: nada impide que un script imprima el cuerpo de un documento de 4,5 MB; hoy se evita por disciplina.
-4. **Skill sobredimensionada**: `docs/skills/estudios-aula/SKILL.md` pesa 62 KB. Cargarla es el mayor gasto de contexto del sistema.
-5. **Cola sin uso**: `study_queue.py` no tiene estado real; el flujo activo no pasa por ella.
-6. **Un solo curso publicable**: tres cursos sin destino en `drive-cursos.json`.
-7. **Sin poda de lotes**: 451 MB de preparaciones, de las que solo 7 llegaron a publicar.
-8. **Perfil de navegador** de 206 MB con sesión de Google que ya no hace falta.
-9. **Sin control de versiones hasta hoy**: el repositorio se creó al final; no hay historial de los cambios anteriores.
+Resueltos con el ADR 0020 (verificado con pruebas): publicador único `scripts/publicador_unico.py`, registro `publicaciones.json` por hash, guarda de salida de 4 KB en `local_state`, skill partida en índice de 5 KB más referencias por fase, y poda segura `scripts/podar_lotes.py`.
+
+Sigue pendiente:
+
+1. **Cola sin uso**: `study_queue.py` no tiene estado real; el flujo activo no pasa por ella.
+2. **Un solo curso publicable**: tres cursos sin destino en `drive-cursos.json`.
+3. **Perfil de navegador** de 206 MB con sesión de Google que ya no hace falta.
+4. **Sin historial previo**: el repositorio se creó al final; los cambios anteriores no tienen commits.
+5. **Publicadores por lote**: se conservan como respaldo; conviene retirarlos tras validar dos publicaciones nuevas con el módulo único.
 
 ---
 

@@ -30,6 +30,8 @@
 
 - [0019 — Cotejar prerrequisitos antes de publicar](0019-cotejo-de-prerrequisitos.md) — Detectar y definir conceptos indispensables en el punto de uso.
 
+- [0020 — Consumo de tokens: publicador único, registro y guardas](0020-consumo-de-tokens-publicador-unico.md) — Implementado: publicador consolidado, registro por hash, guarda de 4 KB y skill partida.
+
 ## Cómo registrar un cambio
 
 Crea un archivo numerado `NNNN-titulo.md` antes de implementar un cambio importante y enlázalo aquí. No inventes fechas históricas: si se documenta después, indícalo. Usa un registro nuevo para reemplazar una decisión y enlaza ambos documentos. No incluyas credenciales ni datos personales.

@@ -2,12 +2,59 @@
 import json
 import os
 from contextlib import contextmanager
+from datetime import datetime
 from tempfile import NamedTemporaryFile
 from pathlib import Path
+
+# Guarda de salida (ADR 0020): por consola nunca más de 4 KB.
+LIMITE_SALIDA = 4096
 
 
 class StateBusy(RuntimeError):
     pass
+
+
+def estado_dir():
+    """Raíz del estado privado, fuera de OneDrive."""
+    base = os.environ.get('STUDIES_STATE_DIR')
+    if base:
+        return Path(base)
+    local = os.environ.get('LOCALAPPDATA') or str(Path.home() / '.local' / 'share')
+    return Path(local) / 'hermes_IA_sistema_estudios'
+
+
+def logs_dir():
+    path = estado_dir() / 'logs'
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def recibo(**campos):
+    """Recibo JSON corto, una sola línea, sin cuerpos de documentos."""
+    return json.dumps(campos, ensure_ascii=False, sort_keys=True, allow_nan=False)
+
+
+def salida(texto, *, nombre='salida', limite=LIMITE_SALIDA, resumen=None):
+    """Devuelve `texto` si cabe en el límite; si no, lo vuelca a logs y devuelve un recibo.
+
+    Prohibido imprimir cuerpos de Google Docs o diffs completos: el volcado queda
+    en %LOCALAPPDATA%/hermes_IA_sistema_estudios/logs y por stdout solo viaja la
+    ruta con un recibo corto.
+    """
+    if not isinstance(texto, str):
+        raise ValueError('La salida debe ser texto.')
+    data = texto.encode('utf-8')
+    if len(data) <= limite:
+        return texto
+    marca = datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+    destino = logs_dir() / f'{nombre}-{marca}.txt'
+    destino.write_bytes(data)
+    campos = {'volcado': str(destino), 'bytes': len(data), 'limite': limite}
+    if resumen:
+        if not isinstance(resumen, dict):
+            raise ValueError('El resumen del recibo debe ser un objeto.')
+        campos.update(resumen)
+    return recibo(**campos)
 
 
 def read_state(path):

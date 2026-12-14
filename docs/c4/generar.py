@@ -110,7 +110,22 @@ VISTAS = [
                   ('725,156 755,156 755,105 785,105',755,93,'Existe'),
                   ('725,187 755,187 755,242 785,242',754,261,'Falta')],
          notas=['La clave usa el hash de contenido si Moodle lo proporciona, además de fecha de modificación y tamaño. No descarga todo para comparar contenido.',
-                 'El nombre de recuperación se deriva de la clave. Si una carga se interrumpe, la siguiente revisión puede localizar la fuente existente.'])
+                 'El nombre de recuperación se deriva de la clave. Si una carga se interrumpe, la siguiente revisión puede localizar la fuente existente.']),
+    dict(id='publicador', nivel='C4 · Nivel 3D', titulo='Componentes de la publicación', alto=400,
+         intro='Zoom dentro de publicador_unico.py (ADR 0020): un solo módulo publica, verifica y registra, sin imprimir cuerpos.',
+         limites=[(20,110,980,230,'Límite del publicador único')],
+         cajas=[(40,145,200,80,'interno','leer_entrada(...)','Manifiesto, cotejo y SHA-256'),
+                (280,145,200,80,'interno','construir_filas(...)','Markdown → filas tipadas'),
+                (520,145,210,80,'interno','aplicar(...)','Inserta con requiredRevisionId'),
+                (770,145,210,80,'datos','publicaciones.json','Ancla, hash y conteos'),
+                (280,265,200,60,'interno','local_state.salida(...)','Recibo de 4 KB como máximo'),
+                (520,265,210,60,'externo','Google Docs','Se relee para verificar')],
+         flechas=[('240,185 280,185',254,172,'Lee'),('480,185 520,185',494,172,'Estila'),
+                  ('730,185 770,185',744,172,'Registra'),('625,225 625,265',655,250,'Recibo'),
+                  ('480,295 520,295',494,282,'Coteja')],
+         notas=['No hay siete publicadores: los lotes antiguos se conservan solo como respaldo. Un cambio en docs-formato.json se aplica a todas las entradas.',
+                'Si el hash y la huella de estilos coinciden con el registro, la operación responde «ya vigente» sin abrir el documento.'])
+
 ]
 
 PALETA = {'persona': ('#112a3c', '#7dd3fc'), 'interno': ('#102b2a', '#6ee7b7'),

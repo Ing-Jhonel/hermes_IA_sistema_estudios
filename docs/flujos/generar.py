@@ -128,15 +128,15 @@ FIGURES = {
     'A puede cotejar una figura difícil con el cuaderno exacto del curso. B revisa visuales informativos y extracciones dudosas en el original.'),
  '06-publicacion-bajo-demanda': draw(
     '06  ·  Publicación de apuntes bajo demanda',
-    'ADR 0012  ·  Componentes locales verificados  ·  Conexión remota pendiente',
+    'ADR 0020  ·  Publicador único  ·  Registro por hash y recibo',
     [(25,135,220,130,'canal','Estudiante','Sistemas Operativos',('Elige módulos','explícitamente.')),
-     (340,135,270,130,'script','Cola local','study_queue.py',('Valida selección y','retoma por etapa.')),
+     (340,135,270,130,'script','Publicador único','publicador_unico.py',('Plan, apply y verificación','con recibo corto.')),
      (725,135,265,130,'hermes','A y B','Sesiones separadas',('A puede usar NotebookLM.','B coteja originales.')),
      (725,410,265,130,'script','Empaquetador','study_package.py',('Recursos y carpetas;','figuras privadas.')),
-     (1095,410,290,130,'api','Apps Script → Docs','Pendiente de conexión',('Anexo sin reemplazo;','cotejo posterior.'))],
+     (1095,410,290,130,'api','Google Docs','REST + registro',('Inserta con revisión,','relee y registra ancla.'))],
     [('M245 200H340',292,181,'Selección'),('M610 200H725',668,181,'Entrega manual',True),
-     ('M857 265V410',857,332,'Revisión validada',True),('M990 475H1095',1042,445,'Pendiente',True)],
-    'Sin disparadores ni otros cursos. Las pruebas locales no verifican escrituras ni formato en Google Docs.'),
+     ('M857 265V410',857,332,'Revisión validada',True),('M990 475H1095',1042,445,'Anexo',True)],
+    'Sin disparadores ni otros cursos. El registro evita releer el documento cuando el hash no cambió.'),
 }
 
 

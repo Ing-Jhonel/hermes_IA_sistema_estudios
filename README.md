@@ -36,6 +36,21 @@ Se extraen texto y código como datos, PNG y otras imágenes fijas con WinRT OCR
 
 **Entrega manual:** A usa los originales, la extracción y los prompts 01–02 para preparar índice, fichas y borrador. Solo A puede consultar de forma puntual el cuaderno inequívoco del mismo curso para una figura difícil y cotejarla con el original. B recibe el borrador, los originales, la extracción, el manifiesto y el prompt 03 en otro contexto, sin cuaderno; las fichas de A sirven solo para localizar. B coteja en el original los visuales informativos y las unidades dudosas o ausentes, y el original prevalece. El CLI no ejecuta A o B, no publica y no programa ejecuciones. Consulta el [flujo híbrido](docs/flujos/05-preparacion-hibrida-local.svg).
 
+## Publicar y podar
+
+```bash
+# Publicador único (ADR 0020): plan sin red, aplicación con verificación y registro
+python -B -m scripts.publicador_unico --lote <carpeta> --plan
+python -B -m scripts.publicador_unico --lote <carpeta> --apply
+python -B -m scripts.publicador_unico --lote <carpeta> --vigente
+
+# Poda de lotes ya publicados: primero informa, luego borra
+python -B -m scripts.podar_lotes
+python -B -m scripts.podar_lotes --apply
+```
+
+`--vigente` coteja el SHA-256 del Markdown revisado contra `publicaciones.json` y no abre Google Docs. La guarda de 4 KB de `scripts/local_state.py` vuelca a `logs/` cualquier salida mayor y devuelve un recibo.
+
 ## Decisiones de arquitectura
 
 El traspaso técnico completo, pensado para que otra IA entienda el sistema, está en [docs/TRASPASO.md](docs/TRASPASO.md).
