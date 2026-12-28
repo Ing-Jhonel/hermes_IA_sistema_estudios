@@ -32,6 +32,8 @@
 
 - [0020 — Consumo de tokens: publicador único, registro y guardas](0020-consumo-de-tokens-publicador-unico.md) — Implementado: publicador consolidado, registro por hash, guarda de 4 KB y skill partida.
 
+- [0021 — Flujo de Google Classroom por semana](0021-flujo-classroom-por-semana.md) — Implementado: cuadernos por curso y paquetes por semana SXX.
+
 ## Cómo registrar un cambio
 
 Crea un archivo numerado `NNNN-titulo.md` antes de implementar un cambio importante y enlázalo aquí. No inventes fechas históricas: si se documenta después, indícalo. Usa un registro nuevo para reemplazar una decisión y enlaza ambos documentos. No incluyas credenciales ni datos personales.

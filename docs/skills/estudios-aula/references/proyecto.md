@@ -13,6 +13,8 @@ El usuario exige que `hermes_IA_sistema_estudios` sea independiente de `hermes_w
 
 Antes de implementar un cambio importante, crea un ADR numerado en `docs/adr/` del proyecto y enlázalo en su índice. Distingue las propuestas de las decisiones implementadas. Con cada cambio de arquitectura o nueva integración, actualiza las vistas afectadas en `docs/c4/generar.py`, regenera `docs/c4/arquitectura-c4.html` con `python -B docs/c4/generar.py` y comprueba que se abra. Dibuja lo implementado y separa las propuestas. Si cambia un flujo, mantén también `docs/flujos/generar.py`: un diagrama por función, fondo blanco, cuadros por rol y flechas negras etiquetadas según los originales del usuario. Regenera sus SVG con `python -B docs/flujos/generar.py`. No uses estos pasos para consultas normales al aula.
 
+En `docs/c4/generar.py` las flechas son listas de puntos para `<polyline>` (`x,y x,y …`): un comando `Q`/`H`/`V` de path se dibuja mal; en `docs/flujos/generar.py` los trazos sí son `<path d>` y admiten `M/V/H/Q`. Las etiquetas se dibujan antes que los cuadros, así que una etiqueta larga queda tapada: acórtala o muévela al espacio libre. Título de 22 px y subtítulo de 19 px deben caber en el ancho del cuadro (≈13 px y ≈10 px por carácter). Tras regenerar, abre el SVG o el HTML y revisa la vista.
+
 ### Economía de tokens
 - Un archivo publicado cuesta ~25–30 k tokens y deja 6–8 k en el historial, que se reenvía en cada turno. Publica una entrada por sesión y separa los reportes de aula.
 - Nunca vuelques el cuerpo del Doc (≈4,5 MB, ~2.533 párrafos): verifica dentro del script e imprime solo un recibo con ancla, conteos, estilos y ACL. Si un resultado supera 4 KB, escríbelo a archivo y devuelve la ruta.

@@ -124,8 +124,24 @@ VISTAS = [
                   ('730,185 770,185',744,172,'Registra'),('625,225 625,265',655,250,'Recibo'),
                   ('480,295 520,295',494,282,'Coteja')],
          notas=['No hay siete publicadores: los lotes antiguos se conservan solo como respaldo. Un cambio en docs-formato.json se aplica a todas las entradas.',
-                'Si el hash y la huella de estilos coinciden con el registro, la operación responde «ya vigente» sin abrir el documento.'])
-
+                'Si el hash y la huella de estilos coinciden con el registro, la operación responde «ya vigente» sin abrir el documento.']),
+    dict(id='classroom', nivel='C4 · Nivel 3E', titulo='Componentes de Classroom', alto=470,
+         intro='Zoom en el flujo de Google Classroom: un cuaderno por curso y un paquete por semana SXX.',
+         limites=[(210,45,590,345,'CONTENEDOR · FLUJO CLASSROOM')],
+         cajas=[(20,105,170,80,'persona','Estudiante','CLI manual'),
+                (230,105,220,80,'interno','Cliente Classroom','courseWork + Materiales'),
+                (500,105,250,80,'externo','Google Classroom','Cursos y publicaciones'),
+                (230,285,220,80,'interno','Cuadernos','classroom_notebooks.py'),
+                (500,285,250,80,'datos','Paquete semanal','entry_key classroom:curso:SXX'),
+                (830,105,200,80,'externo','NotebookLM','Cuaderno por curso · sin fuentes'),
+                (830,285,200,80,'externo','Drive','Exporta Docs, Slides y PDF')],
+         flechas=[('190,145 230,145',210,133,''),('450,145 500,145',475,133,'Solo lectura'),
+                  ('625,185 625,285',672,238,'Exporta adjuntos'),
+                  ('340,185 340,285',385,238,'Nombre exacto'),
+                  ('450,325 450,243 930,243 930,185',800,232,'Crea cuaderno'),
+                  ('750,325 830,325',790,313,'Exporta')],
+         notas=['Los anuncios y las publicaciones sin SXX se omiten; todos los adjuntos de una semana forman una sola entrada deduplicada por ID de Drive.',
+                'El paquete se analiza con los mismos prompts A/B y se publica con publicador_unico; el registro usa entry_key. No hay tarea programada.'])
 ]
 
 PALETA = {'persona': ('#112a3c', '#7dd3fc'), 'interno': ('#102b2a', '#6ee7b7'),
