@@ -137,6 +137,23 @@ FIGURES = {
     [('M245 200H340',292,181,'Selección'),('M610 200H725',668,181,'Entrega manual',True),
      ('M857 265V410',857,332,'Revisión validada',True),('M990 475H1095',1042,445,'Anexo',True)],
     'Sin disparadores ni otros cursos. El registro evita releer el documento cuando el hash no cambió.'),
+ '07-classroom-semanas': draw(
+    '07  ·  Google Classroom: cuadernos y semanas SXX',
+    'ADR 0021  ·  Solo lectura de Classroom  ·  Un paquete por semana',
+    [(28,150,250,130,'api','Google Classroom','Tareas + Materiales',('Trabajo en clase publicado;','anuncios excluidos.')),
+     (320,150,230,130,'script','Cliente Classroom','classroom_client.py',('Agrupa por SXX y','deduplica adjuntos.')),
+     (630,150,250,130,'script','Cuadernos','classroom_notebooks.py',('Un NotebookLM por curso;','las fuentes son manuales.')),
+     (960,150,240,130,'script','Preparador','classroom_semanas.py',('study_prepare + exportación','de Docs a .docx.')),
+     (960,430,240,135,'hermes','A y B','Redactor · Revisor',('Mismos prompts de Moodle.','B coteja contra originales.')),
+     (560,430,250,135,'script','Publicador único','publicador_unico.py',('Clave entry_key;','relee y registra ancla.')),
+     (140,430,290,135,'api','Google Docs','Doc privado de apuntes',('Anexa la semana','y verifica por relectura.'))],
+    [('M278 215H320',299,200,'Lee'),
+     ('M550 195H630',590,180,'Curso'),
+     ('M435 280V330H1080V280',757,352,'Adjuntos de la semana SXX'),
+     ('M1080 280V430',1145,385,'Paquete'),
+     ('M960 497H810',885,480,'Revisión aprobada'),
+     ('M560 497H430',495,480,'Publica')],
+    'Los cuadernos se crean vacíos; las fuentes se añaden a mano. El análisis A/B, el cotejo y la publicación siguen el flujo de Moodle.'),
 }
 
 

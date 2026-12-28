@@ -109,12 +109,18 @@ def leer_entrada(lote):
         raise PublicacionError('Las huellas de los originales no coinciden con el cotejo.')
     return {
         'lote': lote,
+        'key': manifiesto.get('entry_key') or manifiesto.get('module_id'),
         'module_id': manifiesto.get('module_id'),
         'title': manifiesto.get('title'),
         'files': manifiesto.get('files', []),
         'markdown': archivo.read_text(encoding='utf-8-sig'),
         'sha256': sha,
     }
+
+
+def _clave(entrada):
+    """Clave estable del registro: módulo de Moodle o semana de Classroom."""
+    return entrada['key'] if entrada.get('key') is not None else entrada.get('module_id')
 
 
 def construir_filas(markdown, title, nombres):
@@ -227,7 +233,7 @@ def guardar_registro(data, path=None):
 
 
 def esta_vigente(data, entrada, cfg):
-    fila = data.get('publicaciones', {}).get(str(entrada['module_id']))
+    fila = data.get('publicaciones', {}).get(str(_clave(entrada)))
     if not isinstance(fila, dict):
         return False, {}
     igual = (fila.get('sha256') == entrada['sha256']
@@ -237,7 +243,7 @@ def esta_vigente(data, entrada, cfg):
 
 
 def registrar(data, entrada, conteos, cfg, ancla, revision=None):
-    data['publicaciones'][str(entrada['module_id'])] = {
+    data['publicaciones'][str(_clave(entrada))] = {
         'titulo': entrada['title'],
         'ancla': ancla,
         'sha256': entrada['sha256'],
@@ -545,15 +551,15 @@ def main(argv=None):
             estado='ya vigente' if vigente else 'pendiente',
             ancla=fila.get('ancla') if vigente else None,
             sha256=entrada['sha256'][:12],
-            modulo=entrada['module_id'])))
+            modulo=entrada['module_id'], clave=str(_clave(entrada)))))
         return 0
 
     filas, bloques = construir_filas(entrada['markdown'], entrada['title'], [f['name'] for f in entrada['files']])
     conteos = contar(filas, bloques)
     if args.plan:
         print(local_state.salida(local_state.recibo(
-            estado='plan', modulo=entrada['module_id'], titulo=entrada['title'],
-            vigente=vigente, **conteos)))
+            estado='plan', modulo=entrada['module_id'], clave=str(_clave(entrada)),
+            titulo=entrada['title'], vigente=vigente, **conteos)))
         return 0
 
     if args.verify:

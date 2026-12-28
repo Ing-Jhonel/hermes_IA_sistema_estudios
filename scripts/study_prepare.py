@@ -11,7 +11,8 @@ from pathlib import Path
 import re
 import subprocess
 from tempfile import gettempdir, TemporaryDirectory
-from zipfile import BadZipFile, ZipInfo
+from xml.etree.ElementTree import ParseError, fromstring
+from zipfile import BadZipFile, ZipFile, ZipInfo
 
 from scripts import archive_sources as archive
 from scripts import local_state
@@ -19,7 +20,10 @@ from scripts.moodle_client import MoodleError
 from scripts.study_pilot import PROMPTS
 
 TEXT = archive.TEXT | {'.txt', '.md', '.rst', '.tsv', '.toml'}
-SUPPORTED = TEXT | archive.IMAGES | {'.pdf'}
+OFFICE = {'.docx', '.pptx'}
+SUPPORTED = TEXT | archive.IMAGES | {'.pdf'} | OFFICE
+_W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+_A = '{http://schemas.openxmlformats.org/drawingml/2006/main}'
 MAX_SOURCE = 200 * 1024**2
 MAX_PAGES = 400
 
@@ -153,10 +157,79 @@ def _ocr_result(path):
     return text, 'ocr', language
 
 
+def _texto_w(parrafo):
+    partes = []
+    for nodo in parrafo.iter():
+        if nodo.tag == _W + 't' and nodo.text:
+            partes.append(nodo.text)
+        elif nodo.tag == _W + 'tab':
+            partes.append('\t')
+        elif nodo.tag in (_W + 'br', _W + 'cr'):
+            partes.append('\n')
+    return ''.join(partes)
+
+
+def docx_units(path):
+    """Extrae párrafos y tablas de un .docx con la biblioteca estándar."""
+    try:
+        with ZipFile(path) as archivo:
+            info = archivo.getinfo('word/document.xml')
+            if info.file_size > 40 * 1024**2:
+                raise ValueError('Documento demasiado grande.')
+            raiz = fromstring(archivo.read(info))
+    except (KeyError, BadZipFile, OSError, ValueError, ParseError) as exc:
+        yield issue('no_extraido', f'No se pudo leer el documento ({type(exc).__name__}).')
+        return
+    cuerpo = raiz.find(_W + 'body')
+    bloques = []
+    for hijo in list(cuerpo) if cuerpo is not None else []:
+        if hijo.tag == _W + 'p':
+            texto = _texto_w(hijo).strip()
+            if texto:
+                bloques.append(texto)
+        elif hijo.tag == _W + 'tbl':
+            for fila in hijo.findall(_W + 'tr'):
+                celdas = []
+                for celda in fila.findall(_W + 'tc'):
+                    texto = ' '.join(_texto_w(p).strip() for p in celda.findall(_W + 'p'))
+                    celdas.append(' '.join(texto.split()))
+                if any(celdas):
+                    bloques.append(' | '.join(celdas))
+    yield extracted('\n\n'.join(bloques), 'docx')
+
+
+def pptx_units(path):
+    """Extrae el texto de cada diapositiva de un .pptx con la biblioteca estándar."""
+    try:
+        with ZipFile(path) as archivo:
+            nombres = sorted(
+                (n for n in archivo.namelist() if re.fullmatch(r'ppt/slides/slide\d+\.xml', n)),
+                key=lambda n: int(n[len('ppt/slides/slide'):-len('.xml')]))
+            if not nombres:
+                raise ValueError('Sin diapositivas.')
+            for numero, nombre in enumerate(nombres, 1):
+                info = archivo.getinfo(nombre)
+                if info.file_size > 20 * 1024**2:
+                    raise ValueError('Diapositiva demasiado grande.')
+                raiz = fromstring(archivo.read(info))
+                texto = '\n'.join(t.text.strip() for t in raiz.iter(_A + 't')
+                                  if t.text and t.text.strip())
+                meta, contenido = extracted(texto, 'pptx')
+                yield {'page': numero, **meta}, contenido
+    except (KeyError, BadZipFile, OSError, ValueError, ParseError) as exc:
+        yield issue('no_extraido', f'No se pudo leer la presentación ({type(exc).__name__}).')
+
+
 def read_units(path, scratch):
     ext = path.suffix
     if ext == '.pdf':
         yield from pdf_pages(path, scratch)
+        return
+    if ext == '.docx':
+        yield from docx_units(path)
+        return
+    if ext == '.pptx':
+        yield from pptx_units(path)
         return
     try:
         if ext in TEXT:

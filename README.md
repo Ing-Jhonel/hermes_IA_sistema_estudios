@@ -23,6 +23,18 @@ Edita `config/aula-formato.json` (UTF-8). Las vistas de materiales, tareas y gen
 
 La tarea `Hermes Estudios - Moodle a NotebookLM` usa ese mismo script cada hora si la sesión de Windows está abierta y hay red. No llama a ningún modelo. Estado y último informe: `%LOCALAPPDATA%\hermes_IA_sistema_estudios\notebooklm`. Los ZIP y RAR se procesan en temporales: las imágenes se reúnen en un PDF por comprimido, los documentos compatibles se suben al cuaderno del curso y el código, SQL y Excel legibles se convierten a Markdown. No se ejecutan miembros ni se extraen comprimidos anidados. Los ejecutables, artefactos generados y configuraciones que podrían contener credenciales se omiten y se reportan. Para RAR se usa `rarfile` y UnRAR; para las imágenes, Pillow; para `.xls`, `xlrd`. Las fuentes registradas se verifican antes de omitir una carga.
 
+## Google Classroom
+
+`scripts/classroom_notebooks.py` crea un cuaderno NotebookLM por cada curso activo de Classroom con su nombre exacto; no sube fuentes (se añaden a mano). `--simular` informa sin crear.
+
+```bash
+python -B -m scripts.classroom_semanas --simular
+python -B -m scripts.classroom_semanas --curso "Ingeniería de Software" --preparar
+python -B -m scripts.classroom_semanas --curso "Ingeniería de Software" --semana S11 --preparar
+```
+
+Agrupa las publicaciones `courseWork` y `courseWorkMaterials` por la primera semana `SXX` del título (sensible a mayúsculas), reúne todos los adjuntos de la semana en un solo paquete (deduplicados por ID de Drive) y los deja listos para el mismo análisis A/B y `publicador_unico`. Los documentos de Google se exportan a `.docx`/`.pptx`/`.xlsx`/`.pdf`; los anuncios y las publicaciones sin `SXX` se omiten. El manifiesto añade `entry_key` (`classroom:<courseId>:<SXX>`) y el título es `<curso> — <SXX>`. Detalle: [ADR 0021](docs/adr/0021-flujo-classroom-por-semana.md).
+
 ## Preparación híbrida local de una entrada
 
 ```bash

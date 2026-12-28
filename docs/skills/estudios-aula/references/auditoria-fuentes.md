@@ -7,3 +7,40 @@
 5. Para `.zip` y `.rar`, usa el manifiesto `miembros` de la clave en `fuentes.json`, coteja cada `nombre_fuente` con el cuaderno y presenta los omitidos y pendientes por capacidad por separado. No busques el ZIP/RAR bruto como fuente. Si no hay manifiesto, indica que todavía falta revisar el contenido.
 6. Clasifica el resultado remoto: `ACTIVE` = subido y activo; `PROCESSING` = recibido y procesándose; error o estado desconocido = indícalo aparte. Si no hay coincidencia tras consultar con éxito el cuaderno (o se verificó que no existe), usa la regla de formato y tamaño del sincronizador (`s.CODE`, `n.tipo_archivo`, `s.MAX_BYTES`) para separar incompatibles de pendientes compatibles. El JSON local no prueba que una fuente siga activa: puede haberse eliminado.
 7. Agrupa por estado y curso. Calcula los totales con `collections.Counter` sobre las filas, conserva nombres originales y explica `×N` si agrupas homónimos (cuenta entradas, no nombres únicos). No declares cero pendientes en un inventario parcial; muestra las advertencias o cursos no verificables. No muestres tokens, IDs internos ni URLs autenticadas.
+
+## Explicar duplicados o fuentes que sobran
+
+- La vía vigente es `scripts/notebook_sync.py` (tarea «Hermes Estudios - Moodle a NotebookLM»): nombra `stem [Moodle <hex>].ext` y registra el ID en `%LOCALAPPDATA%/hermes_IA_sistema_estudios/notebooklm/fuentes.json`.
+- La otra vía era el proyecto anterior `hermes_workspace`: la tarea «Hermes NotebookLM Watcher» (disparador de inicio de sesión, `scripts/watcher.py`, puede dejar dos procesos `pythonw`) vigilaba `hermes_workspace/data/<periodo>/<curso>/` y `scripts/subir_archivo.py` subía cada archivo que dejaba `mcp__unjbg__sincronizar_archivos_moodle` con su nombre de hoja (`(1)_…`, `(2)_…`), anotando `ID_cuaderno_nblm`/`ID_fuente_nblm` en `hermes_workspace/data/procesados.json`. Cada vía solo consulta su registro, así que el mismo archivo quedaba dos veces.
+- **Estado: el watcher viejo está desactivado** (tarea en `Disabled`, sin procesos `watcher.py`, script renombrado a `hermes_workspace/scripts/watcher.py.desactivado`). Las copias `(1)_…` que ya estaban en los cuadernos siguen ahí hasta que el usuario autorice borrarlas. No reactivar el watcher.
+- Por tanto, una fuente sin la marca `[Moodle …]` no prueba una subida manual: antes de atribuirla al usuario, coteja su ID contra `hermes_workspace/data/procesados.json`, su `createTime` con la fecha de la descarga del MCP y si la tarea o procesos `watcher.py` siguen activos.
+- La API de fuentes trae `createTime` y `mimeType`: agrupa por fecha para separar tandas; `application/vnd.google.gemini.chat` es un chat guardado de NotebookLM, no un archivo de Moodle.
+- Un conteo mayor que Moodle también es legítimo por: ZIP/RAR expandidos a una fuente por miembro compatible (estado en `comprimidos` de `ultima-ejecucion.json`; al llegar a `STUDIES_NOTEBOOK_SOURCE_LIMIT`, 50, quedan `pendiente_por_capacidad`), versiones sucesivas del mismo nombre porque `version_key` cambia con `contenthash`/`timemodified` y la sincronización no borra, y entradas de Moodle con el mismo nombre en secciones distintas. Cuenta entradas, no nombres únicos.
+- Para ejecutar consultas locales del proyecto cuando el `python3` del PATH no trae las dependencias: `PYTHONPATH="$LOCALAPPDATA/hermes_IA_sistema_estudios/vendor" python -B <script>`.
+- No atribuyas duplicados a una subida manual sin revisar `procesados.json` y las fechas: una automatización del proyecto anterior puede haberlos creado.
+
+## Si el watcher viejo vuelve a interferir
+
+1. Comprobar sin tocar nada (PowerShell): `Get-ScheduledTask | Where-Object { $_.TaskName -match 'Hermes' } | ForEach-Object { $_.TaskName + ' | ' + $_.State }` y `Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'python*' -and $_.CommandLine -match 'hermes_workspace' } | Select-Object ProcessId,Name,CommandLine`. Filtra también por `Name -like 'python*'`: el propio `bash.exe` de la consulta aparece si buscas solo en `CommandLine`, porque el texto del comando va dentro. Debe verse «Hermes NotebookLM Watcher | Disabled» y solo el servidor MCP `moodle_mcp.py` como proceso; cualquier `watcher.py` corriendo explica duplicados nuevos.
+2. Con autorización explícita del usuario (es la tarea vieja, no la del proyecto): `Stop-ScheduledTask` + `Disable-ScheduledTask` sobre «Hermes NotebookLM Watcher», cerrar todo proceso `pythonw` cuyo CommandLine contenga `hermes_workspace\scripts\watcher.py` y renombrar `hermes_workspace/scripts/watcher.py` a `watcher.py.desactivado` (segunda barrera reversible).
+3. No borrar `subir_archivo.py` ni `moodle_mcp.py`: el MCP `unjbg` solo descarga a `hermes_workspace/data/` cuando se pide (sirve para los ZIP de las skills de aula) y, sin watcher, no sube nada a NotebookLM.
+4. Actualizar las notas obsoletas de las skills (esta referencia y `aulavirtual-material`) si seguían diciendo que el watcher está activo.
+5. Las fuentes duplicadas de NotebookLM no se borran sin autorización explícita: ofrecer borrar solo las copias `(1)_…`/chats sobrantes y conservar las que llevan `[Moodle …]`; al terminar, verificar enumerando de nuevo las fuentes.
+
+## Cómo elige el cuaderno y qué puede fallar
+
+- No hay tabla curso→ID en el proyecto nuevo. En cada pasada `sync()` lista los cuadernos propios (`notebook.is_owner = true`), agrupa por `displayName` y resuelve el destino con `s.notebook_id(titles, course_title)` usando el `fullname` de Moodle (`m._material_text`). 0 coincidencias → crea el cuaderno con ese nombre; 2+ con el mismo título → error solo para ese curso y sigue con los demás.
+- Lo que persiste es `fuentes.json` (`version_key` → `{'cuaderno': nid, 'fuente': sid}`; en comprimidos `miembros`): sirve para reconocer fuentes ya subidas, no para decidir destino. `ultima-ejecucion.json` (se sobrescribe cada hora) guarda `ok`, `errores`, `pendientes_por_capacidad`, `incompatibles`, contadores por curso y `consulta_utc`.
+- Fallos posibles y su señal (no hay aviso automático al usuario; solo archivo y código de salida de la tarea):
+  - Renombrar el cuaderno en NotebookLM o cambiar el nombre del curso en Moodle → no lo encuentra, crea un cuaderno nuevo y vuelve a subir todo.
+  - Borrar el cuaderno → lo recrea y re-sube.
+  - API caída, OAuth vencido o HTTP 429 → la pasada entera termina con `ok: false`.
+  - Tope `STUDIES_NOTEBOOK_SOURCE_LIMIT` (50) → lo nuevo queda pendiente (`pendientes_por_capacidad` / `comprimidos_pendientes_por_capacidad`).
+- Verificación sin lanzar el sync: leer `ultima-ejecucion.json` y `Get-ScheduledTaskInfo -TaskName 'Hermes Estudios - Moodle a NotebookLM'` (`LastTaskResult`, `NumberOfMissedRuns`). El trigger es `TimeTrigger` con `Repetition/Interval = PT1H` (ver con `Export-ScheduledTask`); corre con `InteractiveToken`, solo con sesión iniciada y red, y `StartWhenAvailable` recupera si la PC estaba apagada.
+- Si el usuario teme fallos silenciosos, ofrecer un aviso (p. ej. por Telegram) cuando `ok` sea falso o cuando el sync cree un cuaderno nuevo; no implementarlo sin confirmación.
+
+## Comprobar acceso a un cuaderno compartido (enlace de Classroom)
+
+- Extrae el ID de `notebook.google.com/notebook/<id>` y prueba `n.solicitud(ses, 'GET', f'/v1/notebooks/{nid}')` y `/sources` con `closing(n.abrir_sesion())`. HTTP 403 con la cuenta OAuth = sin acceso para esa cuenta; dilo así y no afirmes que el cuaderno no existe.
+- `n.listar_cuadernos` solo trae propios (`is_owner = true`); que no aparezca ahí no es prueba de falta de acceso: la prueba es el GET al recurso. Un enlace `?utm_source=classroom` suele pertenecer a otra cuenta (institucional) o usar permiso por enlace; si el navegador redirige a `accounts.google.com`, tampoco hay sesión con la que abrirlo.
+- Para obtener acceso: pedir que compartan el cuaderno con la cuenta de la sincronización o que autoricen esa cuenta; no intentar adivinar credenciales.

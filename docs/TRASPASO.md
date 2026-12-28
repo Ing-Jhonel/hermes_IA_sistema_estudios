@@ -242,6 +242,8 @@ Cada lote conserva: `manifiesto.json`, `originales/`, `pdf-texto.md`, renders PN
 - **0007** Sincronización Moodle→NotebookLM. **0008** Independencia total del workspace anterior. **0009** Importar comprimidos sin ejecutarlos.
 - **0010** Análisis en piloto manual. **0011** Preparación híbrida local. **0012** Publicación con figuras privadas vía Apps Script. **0013** Cliente local del ejecutable restringido.
 - **0014** Apuntes para lectura y repaso. **0015** Secuencias didácticas y fuentes separadas. **0016** Lectura guiada de mecanismos y código. **0017** Carpetas de Moodle en el publicador. **0018** Código visible en prácticas. **0019** Cotejo de prerrequisitos.
+- **0020** Consumo de tokens: publicador único, registro por hash, guarda de 4 KB y skill partida.
+- **0021** Flujo de Google Classroom por semana (`SXX`): `classroom_client.py`, `classroom_notebooks.py`, `classroom_semanas.py`, `study_classroom_docs.py` (con `--titulo-doc` y `--tab-id` opcionales) y extracción `.docx`/`.pptx` en `study_prepare.py`. Los prompts `01–03` incluyen esquema JSON explícito, eliminan la contradicción sobre `**negrita**` y exigen tablas en texto limpio.
 
 Regla del proyecto: todo cambio importante lleva ADR **antes** de implementarse, y si cambia la arquitectura se regeneran `docs/c4/arquitectura-c4.html` y los SVG de `docs/flujos/`.
 
@@ -250,7 +252,7 @@ Regla del proyecto: todo cambio importante lleva ADR **antes** de implementarse,
 ## 8. Pruebas
 
 ```
-python -B -m unittest discover -s tests -v      # 117 pruebas, 3 omitidas, ~9 s
+python -B -m unittest discover -s tests -v      # 158 pruebas (incl. Classroom y study_classroom_docs)
 node --test tests/test_study_renderer.cjs       # 305 líneas, contrato del renderer
 ```
 
